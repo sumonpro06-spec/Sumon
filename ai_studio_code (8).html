@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamster Pro</title>
+    
+    <!-- Monetag Ad Code -->
+    <script src='//libtl.com/sdk.js' data-zone='8690632' data-sdk='show_8690632'></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #000000; color: #ffffff; overflow-x: hidden; }
+        .dark-bg { background-color: #121212; }
+        .card-bg { background-color: #1e1e1e; }
+        .border-accent { border-color: #facc15; } /* Yellow-400 */
+        .text-accent { color: #facc15; }
+        
+        /* Button Styles */
+        .btn, .btn-accent, .btn-outline-accent { transition: all 0.2s ease-in-out; transform: scale(1); }
+        .btn:active, .btn-accent:active, .btn-outline-accent:active { transform: scale(0.95); }
+        .btn-accent { background-color: #facc15; color: #000000; font-weight: bold; }
+        .btn-outline-accent { border: 1px solid #facc15; color: #facc15; }
+        
+        .input-field { background-color: #2c2c2c; border: 1px solid #444; }
+        
+        /* Page Transitions */
+        .main-page { display: none; }
+        .main-page.active { display: flex; animation: fadeIn 0.5s ease-in-out; }
+        .sub-page { display: none; }
+        .sub-page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        
+        /* Bottom Nav */
+        .bottom-nav a.active { color: #facc15; }
+        
+        /* TAP ANIMATIONS */
+        .hamster-btn {
+            box-shadow: 0 0 50px rgba(250, 204, 21, 0.3);
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .hamster-btn:active { transform: scale(0.95) translateY(5px); }
+        
+        .float-text {
+            position: absolute;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 32px;
+            pointer-events: none;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            animation: floatUp 0.8s ease-out forwards;
+            z-index: 50;
+        }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-150px) scale(1.2); opacity: 0; }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen border-x border-gray-800 relative bg-black">
+
+    <!-- App Loader -->
+    <div id="loader" class="hidden fixed inset-0 bg-black bg-opacity-95 flex items-center justify-center z-50">
+        <div class="flex flex-col items-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-yellow-500 mb-4"></div>
+            <p class="text-yellow-500 font-bold animate-pulse">Loading Hamster Pro...</p>
+        </div>
+    </div>
+
+    <!-- Auth Section -->
+    <div id="auth-section" class="min-h-screen p-6 flex-col justify-center main-page bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
+        <div class="text-center mb-10">
+            <div class="w-32 h-32 bg-yellow-500 rounded-full mx-auto mb-6 flex items-center justify-center shadow-[0_0_40px_rgba(234,179,8,0.6)] border-4 border-white">
+                <img src="https://cdn-icons-png.flaticon.com/512/3069/3069186.png" class="w-24 h-24">
+            </div>
+            <h1 class="text-5xl font-black text-white tracking-tighter uppercase italic">Hamster <span class="text-yellow-500">Pro</span></h1>
+            <p class="text-gray-400 mt-2 font-medium">Tap. Upgrade. Earn.</p>
+        </div>
+        
+        <div id="auth-container" class="bg-gray-900/80 p-6 rounded-2xl border border-gray-700 backdrop-blur-sm">
+            <div id="login-view">
+                <input id="login-email" type="email" placeholder="Email Address" class="w-full p-4 rounded-xl input-field mb-4 text-white focus:border-yellow-500 outline-none">
+                <input id="login-password" type="password" placeholder="Password" class="w-full p-4 rounded-xl input-field mb-6 text-white focus:border-yellow-500 outline-none">
+                <button id="login-btn" class="w-full p-4 rounded-xl btn-accent text-lg shadow-lg shadow-yellow-500/20 uppercase tracking-wide">Start Mining</button>
+                <p class="text-center text-gray-500 mt-6">New user? <a href="#" id="show-signup" class="text-yellow-400 font-bold hover:underline">Create Account</a></p>
+            </div>
+            <div id="signup-view" class="hidden">
+                 <input id="signup-name" type="text" placeholder="CEO Name" class="w-full p-4 rounded-xl input-field mb-4 text-white focus:border-yellow-500 outline-none">
+                <input id="signup-email" type="email" placeholder="Email Address" class="w-full p-4 rounded-xl input-field mb-4 text-white focus:border-yellow-500 outline-none">
+                <input id="signup-password" type="password" placeholder="Password" class="w-full p-4 rounded-xl input-field mb-6 text-white focus:border-yellow-500 outline-none">
+                <button id="signup-btn" class="w-full p-4 rounded-xl btn-accent text-lg shadow-lg shadow-yellow-500/20 uppercase tracking-wide">Join Hamster Army</button>
+                <p class="text-center text-gray-500 mt-6">Already a CEO? <a href="#" id="show-login" class="text-yellow-400 font-bold hover:underline">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app-container" class="min-h-screen flex-col main-page pb-24 relative overflow-hidden bg-gradient-to-b from-black via-gray-900 to-black">
+        
+        <!-- Header -->
+        <header class="flex items-center justify-between p-4 pt-6 bg-black/50 backdrop-blur-md sticky top-0 z-20">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gray-800 border border-yellow-500/50 flex items-center justify-center overflow-hidden">
+                     <img src="https://cdn-icons-png.flaticon.com/512/3069/3069186.png" class="w-8 h-8">
+                </div>
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">CEO</p>
+                    <p id="profile-name-header" class="font-bold text-sm truncate w-24 text-white">Hamster</p>
+                </div>
+            </div>
+            <div class="bg-gray-800/80 px-4 py-2 rounded-full flex items-center gap-2 border border-gray-700 shadow-inner">
+                <span class="text-yellow-400 font-bold text-lg">₿</span>
+                <span id="header-balance" class="font-bold text-white font-mono">0</span>
+            </div>
+        </header>
+
+        <main class="flex-grow p-4 overflow-y-auto custom-scrollbar relative z-10">
+            
+            <!-- Home Page with HAMSTER TAP -->
+            <div id="home-page" class="space-y-6 sub-page">
+                
+                <!-- TAP AREA -->
+                <div class="flex flex-col items-center justify-center py-4 relative">
+                    <div class="text-center mb-6">
+                        <p class="text-yellow-500/80 text-xs font-bold tracking-[0.2em] uppercase mb-1">Profit Per Tap +1</p>
+                        <h1 class="text-5xl font-black text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] flex items-center justify-center gap-2 font-mono">
+                            <img src="https://cdn-icons-png.flaticon.com/512/1490/1490853.png" class="w-10 h-10">
+                            <span id="coin-balance">0</span>
+                        </h1>
+                    </div>
+
+                    <!-- THE HAMSTER BUTTON -->
+                    <div class="relative group cursor-pointer" id="tap-area">
+                        <!-- Glow Effect behind -->
+                        <div class="absolute inset-0 bg-yellow-500 rounded-full blur-[60px] opacity-20 group-hover:opacity-40 transition-opacity duration-500"></div>
+                        
+                        <!-- The Button Circle -->
+                        <div id="tap-coin-btn" class="hamster-btn w-72 h-72 rounded-full bg-gradient-to-b from-[#2a2a2a] to-[#000000] border-[8px] border-[#333] flex items-center justify-center relative z-10 overflow-hidden ring-4 ring-yellow-500/20">
+                            <!-- Background Radial -->
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-yellow-900/40 via-transparent to-transparent"></div>
+                            
+                            <!-- HAMSTER IMAGE -->
+                            <img src="https://cdn-icons-png.flaticon.com/512/3069/3069186.png" class="w-52 h-52 object-contain pointer-events-none drop-shadow-2xl z-20 transition-transform duration-100 ease-out">
+                        </div>
+                    </div>
+
+                    <!-- Energy Bar -->
+                    <div class="w-full max-w-xs mt-10">
+                        <div class="flex justify-between text-xs font-bold text-gray-400 mb-2 px-1 uppercase tracking-wider">
+                            <span class="flex items-center gap-1 text-yellow-500"><i data-lucide="zap" class="w-4 h-4 fill-yellow-500"></i> Energy</span>
+                            <span id="energy-display">1000/1000</span>
+                        </div>
+                        <div class="w-full bg-gray-800 rounded-full h-3 border border-gray-700 overflow-hidden relative">
+                            <div id="energy-bar" class="bg-gradient-to-r from-yellow-600 via-yellow-400 to-white h-full rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(250,204,21,0.8)]" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task Section -->
+                <div class="pt-2">
+                    <h2 class="text-lg font-bold mb-4 flex items-center gap-2 text-white"><i data-lucide="rocket" class="text-red-500"></i> Boost Profit</h2>
+                    
+                    <!-- Monetag Ad -->
+                    <div class="bg-gradient-to-r from-red-900/80 to-red-800/50 p-4 rounded-xl flex items-center justify-between mb-4 border border-red-500/30 shadow-lg relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-red-600/10 group-hover:bg-red-600/20 transition"></div>
+                        <div class="flex items-center space-x-3 relative z-10">
+                            <div class="bg-red-600 p-2 rounded-lg text-white animate-pulse"><i data-lucide="play" class="w-6 h-6 fill-white"></i></div>
+                            <div>
+                                <h3 class="font-bold text-white">Watch Ad</h3>
+                                <p class="text-xs text-red-200">+500 Coins (Left: <span id="ads-left-count">20</span>)</p>
+                            </div>
+                        </div>
+                        <button class="bg-white text-red-900 font-black px-5 py-2 rounded-lg text-sm relative z-10 hover:bg-gray-200" onclick="claimMonetagReward()">WATCH</button>
+                    </div>
+
+                    <!-- NEW: Go to Website Task (এই বাটনটি সংশোধিত হয়েছে) -->
+                    <div class="bg-gradient-to-r from-teal-900/80 to-teal-800/50 p-4 rounded-xl flex items-center justify-between mb-4 border border-teal-500/30 shadow-lg relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-teal-600/10 group-hover:bg-teal-600/20 transition"></div>
+                        <div class="flex items-center space-x-3 relative z-10">
+                            <div class="bg-teal-600 p-2 rounded-lg text-white"><i data-lucide="globe" class="w-6 h-6"></i></div>
+                            <div>
+                                <h3 class="font-bold text-white">Go to Website</h3>
+                                <p class="text-xs text-teal-200">+100 Coins (Visit a Site)</p>
+                            </div>
+                        </div>
+                        <!-- *** সংশোধিত বাটন কলিং ফাংশন *** -->
+                        <button id="website-task-btn" class="bg-white text-teal-900 font-black px-5 py-2 rounded-lg text-sm relative z-10 hover:bg-gray-200" onclick="outboundLinkTask('website_visit', 'https://natokhousebd.blogspot.com/', 100, this)">GO</button>
+                    </div>
+                    <!-- END NEW: Go to Website Task -->
+
+                    <!-- Social Tasks Grid -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- আপনার Facebook লিংক এখানে বসানো হয়েছে -->
+                        <button onclick="performSocialTask('facebook', 'https://www.facebook.com/share/p/17j4ZSUVyf/')" class="card-bg p-3 rounded-xl border border-gray-800 flex flex-col items-center gap-2 hover:bg-gray-800 transition hover:border-blue-600 group">
+                            <i data-lucide="facebook" class="text-blue-500 w-8 h-8 group-hover:scale-110 transition"></i>
+                            <span class="text-xs font-bold text-gray-300">Facebook</span>
+                            <span class="text-[10px] bg-blue-900/50 text-blue-300 px-2 py-0.5 rounded">+100</span>
+                        </button>
+                        <!-- আপনার YouTube লিংক এখানে বসানো হয়েছে -->
+                        <button onclick="performSocialTask('youtube', 'https://youtube.com/@onlinetoolsbd?si=jJOz8kzOf3syMFuN')" class="card-bg p-3 rounded-xl border border-gray-800 flex flex-col items-center gap-2 hover:bg-gray-800 transition hover:border-red-600 group">
+                            <i data-lucide="youtube" class="text-red-500 w-8 h-8 group-hover:scale-110 transition"></i>
+                            <span class="text-xs font-bold text-gray-300">YouTube</span>
+                            <span class="text-[10px] bg-red-900/50 text-red-300 px-2 py-0.5 rounded">+100</span>
+                        </button>
+                        <!-- আপনার TikTok লিংক এখানে বসানো হয়েছে -->
+                        <button onclick="performSocialTask('tiktok', 'https://www.tiktok.com/@bachelorpoint130?_r=1&_t=ZS-926ccrqyOYr')" class="card-bg p-3 rounded-xl border border-gray-800 flex flex-col items-center gap-2 hover:bg-gray-800 transition hover:border-pink-600 group">
+                            <i data-lucide="video" class="text-pink-500 w-8 h-8 group-hover:scale-110 transition"></i>
+                            <span class="text-xs font-bold text-gray-300">TikTok</span>
+                            <span class="text-[10px] bg-pink-900/50 text-pink-300 px-2 py-0.5 rounded">+100</span>
+                        </button>
+                        <!-- NEW: Instagram Task -->
+                        <!-- আপনার Instagram লিংক এখানে বসানো হয়েছে -->
+                        <button onclick="performSocialTask('instagram', 'https://www.instagram.com/r_l_raisul_islam_?igsh=MTY3aDBmM2x5M3FuMg==')" class="card-bg p-3 rounded-xl border border-gray-800 flex flex-col items-center gap-2 hover:bg-gray-800 transition hover:border-fuchsia-600 group">
+                            <i data-lucide="camera" class="text-fuchsia-500 w-8 h-8 group-hover:scale-110 transition"></i>
+                            <span class="text-xs font-bold text-gray-300">Instagram</span>
+                            <span class="text-[10px] bg-fuchsia-900/50 text-fuchsia-300 px-2 py-0.5 rounded">+100</span>
+                        </button>
+                        <!-- END NEW: Instagram Task -->
+                        <!-- আপনার Telegram লিংক এখানে বসানো হয়েছে -->
+                        <button onclick="performSocialTask('telegram', 'https://t.me/raisulislai')" class="card-bg p-3 rounded-xl border border-gray-800 flex flex-col items-center gap-2 hover:bg-gray-800 transition hover:border-sky-500 group">
+                            <i data-lucide="send" class="text-sky-400 w-8 h-8 group-hover:scale-110 transition"></i>
+                            <span class="text-xs font-bold text-gray-300">Telegram</span>
+                            <span class="text-[10px] bg-sky-900/50 text-sky-300 px-2 py-0.5 rounded">+100</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallet Page -->
+            <div id="wallet-page" class="p-2 space-y-6 sub-page">
+                <div class="bg-gradient-to-br from-gray-800 via-gray-900 to-black p-6 rounded-2xl border border-yellow-600/30 text-center relative overflow-hidden shadow-2xl">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-yellow-500 opacity-10 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <p class="text-gray-400 mb-1 text-xs uppercase tracking-widest">Total Valuation</p>
+                    <h2 class="text-5xl font-black text-white mb-2 tracking-tight">$<span id="usd-balance">0.00</span></h2>
+                    <p class="text-xs text-yellow-500/80 mb-6 font-mono">Rate: 50,000 Coins = $1.00 USD</p>
+                    
+                    <div class="bg-black/40 p-5 rounded-xl text-left border border-gray-700/50 backdrop-blur-sm">
+                        <label class="text-[10px] text-gray-400 block mb-2 font-bold uppercase">Withdraw Method</label>
+                        <div class="grid grid-cols-3 gap-2 mb-4">
+                            <div class="payment-opt p-3 rounded-lg border border-gray-700 text-center text-xs font-bold cursor-pointer hover:border-yellow-500 transition bg-gray-900 text-gray-300" onclick="selectMethod(this, 'Bkash')">Bkash</div>
+                            <div class="payment-opt p-3 rounded-lg border border-gray-700 text-center text-xs font-bold cursor-pointer hover:border-yellow-500 transition bg-gray-900 text-gray-300" onclick="selectMethod(this, 'Nagad')">Nagad</div>
+                            <div class="payment-opt p-3 rounded-lg border border-gray-700 text-center text-xs font-bold cursor-pointer hover:border-yellow-500 transition bg-gray-900 text-gray-300" onclick="selectMethod(this, 'Binance')">Binance</div>
+                        </div>
+                        <input type="hidden" id="selected-method-input">
+                        
+                        <input id="withdraw-amount" type="number" placeholder="Amount (Min 50,000)" class="w-full p-3 rounded-lg bg-black border border-gray-700 text-white text-sm mb-3 focus:outline-none focus:border-yellow-500">
+                        <input id="payment-detail-input" type="text" placeholder="Wallet / Number" class="w-full p-3 rounded-lg bg-black border border-gray-700 text-white text-sm mb-4 focus:outline-none focus:border-yellow-500">
+                        
+                        <button id="withdraw-btn" class="w-full p-3 rounded-lg btn-accent font-bold uppercase tracking-wider shadow-[0_0_20px_rgba(250,204,21,0.4)]">Withdraw Funds</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-gray-300 mb-3 px-1 text-sm uppercase">Transactions</h3>
+                    <div id="withdrawal-history-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Refer Page -->
+            <div id="refer-page" class="space-y-6 sub-page pt-4 text-center">
+                <div class="bg-gradient-to-b from-gray-800 to-gray-900 p-8 rounded-3xl border border-gray-700 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://cdn-icons-png.flaticon.com/512/4521/4521931.png" class="w-20 h-20 mx-auto mb-4 drop-shadow-lg">
+                    <h2 class="text-3xl font-black text-white uppercase italic">Invite Friends</h2>
+                    <p class="text-gray-400 text-sm mb-6 mt-2">Get 500 Coins for you and your friend.</p>
+                    
+                    <div class="bg-black/60 p-4 rounded-xl flex items-center justify-between border border-yellow-500/30">
+                        <span id="referral-code" class="text-2xl font-mono font-bold text-yellow-400 tracking-widest">LOADING</span>
+                        <button onclick="copyReferralCode()" class="bg-yellow-500/20 p-2 rounded-lg text-yellow-400 hover:bg-yellow-500 hover:text-black transition"><i data-lucide="copy" class="w-5 h-5"></i></button>
+                    </div>
+                </div>
+                
+                <button onclick="shareReferralCode()" class="w-full btn-accent p-4 rounded-xl font-bold text-lg shadow-lg">Invite Friends Now</button>
+                
+                <div class="text-left mt-8 bg-gray-900 p-4 rounded-xl border border-gray-800">
+                    <p class="text-xs font-bold text-gray-400 mb-2 uppercase">Redeem Code</p>
+                    <div class="flex gap-2">
+                        <input id="enter-referral-code" type="text" placeholder="Enter Code" class="flex-1 p-3 rounded-lg bg-black border border-gray-700 text-white focus:border-yellow-500 outline-none">
+                        <button id="apply-referral-btn" class="px-6 rounded-lg bg-gray-800 text-white font-bold hover:bg-gray-700 border border-gray-600">Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profile-page" class="p-4 space-y-6 sub-page text-center pt-10">
+                <div class="w-28 h-28 rounded-full bg-gray-800 mx-auto flex items-center justify-center border-4 border-yellow-500 overflow-hidden shadow-[0_0_30px_rgba(250,204,21,0.3)]">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3069/3069186.png" class="w-20 h-20 object-contain">
+                </div>
+                <div>
+                    <h2 id="profile-name" class="text-2xl font-bold text-white">Loading...</h2>
+                    <div class="inline-block px-3 py-1 bg-yellow-500/20 rounded-full mt-2">
+                        <p id="profile-email" class="text-yellow-500 text-xs font-mono">loading@email.com</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800">
+                        <p class="text-gray-500 text-[10px] uppercase font-bold">Total Earned</p>
+                        <p class="font-black text-xl text-green-400 font-mono">$<span id="total-earned-display">0.00</span></p>
+                    </div>
+                    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800">
+                        <p class="text-gray-500 text-[10px] uppercase font-bold">Level</p>
+                        <p class="font-black text-xl text-yellow-500 uppercase italic">Grandmaster</p>
+                    </div>
+                </div>
+                
+                <button id="logout-btn" class="w-full p-4 rounded-xl bg-red-950/30 text-red-500 border border-red-900/50 font-bold mt-8 hover:bg-red-900/50 hover:text-red-200 transition">Log Out</button>
+            </div>
+            
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="fixed bottom-6 left-6 right-6 bg-gray-900/90 backdrop-blur-xl rounded-2xl border border-gray-700/50 p-2 grid grid-cols-4 items-center shadow-2xl z-40">
+            <a href="#" class="nav-link flex flex-col items-center justify-center gap-1 text-gray-500 h-14 rounded-xl transition-all active" data-page="home-page">
+                <i data-lucide="pickaxe" class="w-6 h-6"></i>
+                <span class="text-[10px] font-bold">Mine</span>
+            </a>
+            <a href="#" class="nav-link flex flex-col items-center justify-center gap-1 text-gray-500 h-14 rounded-xl transition-all" data-page="wallet-page">
+                <i data-lucide="wallet" class="w-6 h-6"></i>
+                <span class="text-[10px] font-bold">Airdrop</span>
+            </a>
+            <a href="#" class="nav-link flex flex-col items-center justify-center gap-1 text-gray-500 h-14 rounded-xl transition-all" data-page="refer-page">
+                <i data-lucide="users" class="w-6 h-6"></i>
+                <span class="text-[10px] font-bold">Friends</span>
+            </a>
+            <a href="#" class="nav-link flex flex-col items-center justify-center gap-1 text-gray-500 h-14 rounded-xl transition-all" data-page="profile-page">
+                <i data-lucide="user" class="w-6 h-6"></i>
+                <span class="text-[10px] font-bold">Profile</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="custom-alert" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-6 backdrop-blur-sm">
+        <div class="bg-gray-900 border border-yellow-500/30 rounded-3xl p-6 w-full max-w-sm text-center shadow-[0_0_50px_rgba(250,204,21,0.2)]">
+            <div class="w-14 h-14 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4 ring-2 ring-yellow-500">
+                <i data-lucide="info" class="text-yellow-500 w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Hamster Pro</h3>
+            <p id="alert-message" class="mb-6 text-gray-400 text-sm"></p>
+            <button id="alert-ok-btn" class="w-full btn-accent py-3 rounded-xl font-bold uppercase tracking-wider">Okay</button>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- FIREBASE CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyASz_tn8WkGwyaOnoiW0R1DOSOreDD645U",
+            authDomain: "earning-bot-4c964.firebaseapp.com",
+            databaseURL: "https://earning-bot-4c964-default-rtdb.firebaseio.com",
+            projectId: "earning-bot-4c964",
+            storageBucket: "earning-bot-4c964.firebasestorage.app",
+            messagingSenderId: "104066656562",
+            appId: "1:104066656562:web:cfcd52f8816ee94d184f2b"
+        };
+        
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp, query, where, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- GLOBAL VARIABLES ---
+        let currentUser = null;
+        let userData = null;
+        let energy = 1000;
+        const maxEnergy = 1000;
+        let energyInterval;
+
+        // NEW: টাস্ক ট্র্যাকিং এর জন্য যোগ করা হলো
+        const completedTasks = new Set(); 
+        
+        const appConfig = {
+            dailyAdLimit: 20,
+            monetagReward: 500,
+            socialReward: 100,
+            coinsPerDollar: 50000,
+            tapReward: 1,
+            referralReward: 500
+        };
+
+        // --- DOM ELEMENTS ---
+        const loader = document.getElementById('loader');
+        const coinBalanceEl = document.getElementById('coin-balance');
+        const headerBalanceEl = document.getElementById('header-balance');
+        const usdBalanceEl = document.getElementById('usd-balance');
+        const energyDisplayEl = document.getElementById('energy-display');
+        const energyBarEl = document.getElementById('energy-bar');
+        const adsLeftCountEl = document.getElementById('ads-left-count');
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            lucide.createIcons();
+            setupEventListeners();
+            showMainPage('auth-section');
+            loader.style.display = 'none';
+            onAuthStateChanged(auth, handleAuthStateChange);
+            startEnergyRegen();
+        };
+
+        // --- AUTHENTICATION ---
+        async function handleAuthStateChange(user) {
+            if (user) {
+                loader.style.display = 'flex';
+                currentUser = user;
+                await fetchUserData();
+                updateUI();
+                showMainPage('app-container');
+                navigateTo('home-page');
+                loader.style.display = 'none';
+            } else {
+                currentUser = null;
+                userData = null;
+                showMainPage('auth-section');
+            }
+        }
+
+        async function fetchUserData() {
+            if (!currentUser) return;
+            const userRef = doc(db, "users", currentUser.uid);
+            try {
+                const userSnap = await getDoc(userRef);
+                if (userSnap.exists()) {
+                    userData = userSnap.data();
+                } else {
+                    const defaultUserData = {
+                        uid: currentUser.uid,
+                        name: currentUser.displayName || currentUser.email.split('@')[0],
+                        email: currentUser.email,
+                        balance: 0,
+                        referralCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+                        referredBy: null,
+                        dailyAdCount: 0,
+                        lastAdWatchDate: new Date().toISOString().split('T')[0],
+                        createdAt: serverTimestamp()
+                    };
+                    await setDoc(userRef, defaultUserData);
+                    userData = defaultUserData;
+                }
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        }
+
+        // --- UI UPDATES ---
+        function updateUI() {
+            if (!userData) return;
+            const balance = userData.balance || 0;
+            const usdValue = (balance / appConfig.coinsPerDollar).toFixed(2);
+            
+            coinBalanceEl.innerText = balance.toLocaleString();
+            headerBalanceEl.innerText = formatNumber(balance);
+            usdBalanceEl.innerText = usdValue;
+            
+            document.getElementById('profile-name').innerText = userData.name;
+            document.getElementById('profile-name-header').innerText = userData.name;
+            document.getElementById('profile-email').innerText = userData.email;
+            document.getElementById('referral-code').innerText = userData.referralCode;
+            
+            updateAdsLeft();
+        }
+
+        function formatNumber(num) {
+            if(num >= 1000000) return (num/1000000).toFixed(1) + 'M';
+            if(num >= 1000) return (num/1000).toFixed(1) + 'k';
+            return num;
+        }
+
+        function updateAdsLeft() {
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.lastAdWatchDate !== today) userData.dailyAdCount = 0;
+            const left = Math.max(0, appConfig.dailyAdLimit - (userData.dailyAdCount || 0));
+            adsLeftCountEl.innerText = left;
+        }
+
+        // --- TAP GAME LOGIC ---
+        function startEnergyRegen() {
+            if(energyInterval) clearInterval(energyInterval);
+            energyInterval = setInterval(() => {
+                if(energy < maxEnergy) {
+                    energy += 3; 
+                    if(energy > maxEnergy) energy = maxEnergy;
+                    updateEnergyUI();
+                }
+            }, 1000);
+        }
+
+        function updateEnergyUI() {
+            energyDisplayEl.innerText = `${Math.floor(energy)}/${maxEnergy}`;
+            energyBarEl.style.width = `${(energy / maxEnergy) * 100}%`;
+        }
+
+        function handleTap(event) {
+            if (energy <= 0) return;
+
+            // 1. Decrease Energy
+            energy -= 1;
+            updateEnergyUI();
+
+            // 2. Visual Animation (Floating +1)
+            const btn = document.getElementById('tap-coin-btn');
+            const rect = btn.getBoundingClientRect();
+            
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const floatEl = document.createElement('div');
+            floatEl.classList.add('float-text');
+            floatEl.innerText = `+${appConfig.tapReward}`;
+            const randomX = (Math.random() - 0.5) * 40;
+            floatEl.style.left = `${x + randomX}px`;
+            floatEl.style.top = `${y}px`;
+            
+            btn.appendChild(floatEl);
+            setTimeout(() => floatEl.remove(), 800);
+            
+            // Tilt Effect
+            const tiltX = (event.clientX - (rect.left + rect.width / 2)) / 10;
+            const tiltY = (event.clientY - (rect.top + rect.height / 2)) / 10;
+            btn.style.transform = `perspective(500px) rotateX(${-tiltY}deg) rotateY(${tiltX}deg) scale(0.98)`;
+            setTimeout(() => btn.style.transform = 'perspective(500px) rotateX(0) rotateY(0) scale(1)', 100);
+
+            // 3. Update Balance
+            updateBalance(appConfig.tapReward); 
+        }
+
+        // --- DATABASE HELPERS (সংশোধিত) ---
+        async function updateBalance(amount) {
+            if (!currentUser) return;
+            
+            const newBalance = (userData.balance || 0) + amount;
+            
+            // Immediate UI update for responsiveness
+            userData.balance = newBalance;
+            updateUI(); 
+            
+            try {
+                const userRef = doc(db, "users", currentUser.uid);
+                await updateDoc(userRef, { balance: newBalance });
+            } catch(e) { 
+                console.error("Balance sync error", e); 
+                showAlert("Failed to save coins to server. Please try again.");
+            }
+        }
+
+        // --- TASK & REFERRAL LOGIC (সংশোধিত) ---
+
+        // নতুন: Outbound Link Task function (Website/Social-এর জন্য কমন)
+        window.outboundLinkTask = function(taskId, url, reward, buttonEl) {
+            if (completedTasks.has(taskId)) {
+                return showAlert("Task already completed in this session!");
+            }
+            
+            // বাটন ডিসেবল করা হলো যাতে ইউজার একাধিকবার ক্লিক না করতে পারে
+            if (buttonEl) {
+                buttonEl.disabled = true;
+                buttonEl.innerText = "Checking...";
+            }
+            
+            window.open(url, '_blank');
+            
+            setTimeout(async () => {
+                // 3 সেকেন্ড পর নিশ্চিতকরণের জন্য জিজ্ঞাসা
+                if(confirm(`Did you successfully complete the task? You will receive +${reward} Coins.`)) {
+                    loader.style.display = 'flex';
+                    // কয়েন যোগ করার জন্য await ব্যবহার করা হলো
+                    await updateBalance(reward);
+                    completedTasks.add(taskId); // টাস্কটিকে সম্পন্ন হিসেবে চিহ্নিত করা হলো
+                    showAlert(`Success! +${reward} Coins Received.`);
+                    loader.style.display = 'none';
+
+                    if (buttonEl) {
+                         buttonEl.innerText = "CLAIMED";
+                         buttonEl.style.backgroundColor = '#10B981'; // Green color for claimed
+                         buttonEl.classList.remove('hover:bg-gray-200');
+                         buttonEl.classList.remove('bg-white', 'text-teal-900', 'text-red-900');
+                         buttonEl.classList.add('bg-green-600', 'text-white', 'opacity-70');
+                    }
+                } else {
+                    showAlert("Task not confirmed. Try again.");
+                    if (buttonEl) {
+                        buttonEl.disabled = false;
+                        buttonEl.innerText = "GO";
+                        // Reset button for website task
+                        if (taskId === 'website_visit') {
+                            buttonEl.classList.remove('bg-green-600', 'text-white', 'opacity-70');
+                            buttonEl.classList.add('bg-white', 'text-teal-900', 'hover:bg-gray-200');
+                        }
+                    }
+                }
+            }, 3000); 
+        }
+
+        // Social Task ফাংশনটিকে নতুন ফাংশনে রূপান্তর (সংশোধিত)
+        window.performSocialTask = function(platform, url) {
+            const taskId = `social_${platform}`; // একটি ইউনিক টাস্ক আইডি তৈরি
+            const buttonEl = event.currentTarget; // যে বাটনটিতে ক্লিক করা হয়েছে
+            
+            // আউটবাউন্ড লিংক টাস্ক ফাংশনটি ব্যবহার করা হলো
+            window.outboundLinkTask(taskId, url, appConfig.socialReward, buttonEl);
+        }
+
+        // Legacy function (now using new logic) - for consistency, but not used in HTML
+        window.performWebsiteTask = function(url, reward) {
+            const buttonEl = document.getElementById('website-task-btn');
+            window.outboundLinkTask('website_visit', url, reward, buttonEl);
+        }
+
+
+        window.applyReferralCode = async function() {
+            const codeInput = document.getElementById('enter-referral-code');
+            const code = codeInput.value.trim().toUpperCase();
+
+            if (!code) return showAlert("Please enter a referral code.");
+            if (code === userData.referralCode) return showAlert("You cannot use your own code.");
+            if (userData.referredBy) return showAlert("You have already used a referral code.");
+
+            loader.style.display = 'flex';
+            try {
+                // Check if code exists
+                const usersRef = collection(db, "users");
+                const q = query(usersRef, where("referralCode", "==", code));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    showAlert("Invalid Referral Code.");
+                    loader.style.display = 'none';
+                    return;
+                }
+
+                const referrerDoc = querySnapshot.docs[0];
+                const referrerData = referrerDoc.data();
+                const referrerId = referrerDoc.id;
+
+                // 1. Update Current User
+                await updateBalance(appConfig.referralReward);
+                const userRef = doc(db, "users", currentUser.uid);
+                await updateDoc(userRef, { referredBy: code });
+                userData.referredBy = code;
+
+                // 2. Update Referrer Balance
+                const newReferrerBalance = (referrerData.balance || 0) + appConfig.referralReward;
+                const referrerRef = doc(db, "users", referrerId);
+                await updateDoc(referrerRef, { balance: newReferrerBalance });
+
+                showAlert(`Success! You and your friend both got +${appConfig.referralReward} Coins!`);
+                codeInput.value = '';
+
+            } catch (error) {
+                console.error("Referral Error:", error);
+                showAlert("Something went wrong. Try again.");
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        window.claimMonetagReward = async function() {
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.lastAdWatchDate !== today) {
+                const userRef = doc(db, "users", currentUser.uid);
+                await updateDoc(userRef, { dailyAdCount: 0, lastAdWatchDate: today });
+                userData.dailyAdCount = 0; userData.lastAdWatchDate = today;
+            }
+
+            if (userData.dailyAdCount >= appConfig.dailyAdLimit) {
+                return showAlert("Daily Ad Limit Reached! Come back tomorrow.");
+            }
+            
+            if (typeof window.show_8690632 !== 'function') return showAlert("Ad system loading... Try again in 5s.");
+
+            loader.style.display = 'flex';
+            try {
+                await window.show_8690632(); // Show Ad
+                
+                const userRef = doc(db, "users", currentUser.uid);
+                const newCount = (userData.dailyAdCount || 0) + 1;
+                await updateDoc(userRef, { dailyAdCount: newCount });
+                userData.dailyAdCount = newCount;
+                
+                await updateBalance(appConfig.monetagReward);
+                showAlert(`Success! +${appConfig.monetagReward} Coins added.`);
+                updateAdsLeft();
+            } catch(e) {
+                console.error(e);
+                showAlert("Ad closed or failed.");
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        // --- NAVIGATION & UTILS ---
+        function showMainPage(pageId) {
+            document.querySelectorAll('.main-page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active', 'text-yellow-400');
+                link.classList.add('text-gray-500');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active', 'text-yellow-400');
+                    link.classList.remove('text-gray-500');
+                }
+            });
+            if(pageId === 'wallet-page') loadHistory();
+        }
+        window.navigateTo = navigateTo;
+
+        window.selectMethod = function(el, method) {
+            document.querySelectorAll('.payment-opt').forEach(d => {
+                d.classList.remove('border-yellow-500', 'text-yellow-400');
+                d.classList.add('border-gray-700', 'text-gray-300');
+            });
+            
+            el.classList.remove('border-gray-700', 'text-gray-300');
+            el.classList.add('border-yellow-500', 'text-yellow-400');
+            document.getElementById('selected-method-input').value = method;
+        }
+
+        async function loadHistory() {
+             const list = document.getElementById('withdrawal-history-list');
+             list.innerHTML = '<p class="text-xs text-gray-500">Loading...</p>';
+             const q = query(collection(db, "withdrawals"), where("userId", "==", currentUser.uid), orderBy("at", "desc"));
+             const snap = await getDocs(q);
+             list.innerHTML = '';
+             if(snap.empty) { list.innerHTML = '<p class="text-xs text-gray-500 text-center">No transactions yet.</p>'; return; }
+             snap.forEach(d => {
+                 const data = d.data();
+                 const statusColor = data.status === 'pending' ? 'text-yellow-400' : (data.status === 'paid' ? 'text-green-400' : 'text-red-400');
+                 list.innerHTML += `<div class="bg-gray-900 border border-gray-800 p-3 rounded-lg flex justify-between items-center"><div class="text-sm font-bold text-gray-300">${data.amount} Coins<br><span class="text-[10px] text-gray-500 font-normal uppercase">${data.method} | ${data.at.toDate().toLocaleDateString()}</span></div><div class="text-xs font-bold capitalize ${statusColor}">${data.status}</div></div>`;
+             });
+        }
+
+        // --- AUTH EVENTS ---
+        async function handleSignup() {
+            const email = document.getElementById('signup-email').value;
+            const pass = document.getElementById('signup-password').value;
+            const name = document.getElementById('signup-name').value;
+            if(!email || !pass || !name) return showAlert("Fill all fields");
+            loader.style.display = 'flex';
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                await updateDoc(doc(db, "users", cred.user.uid), { name: name });
+            } catch(e) { showAlert(e.message); }
+            loader.style.display = 'none';
+        }
+        
+        async function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            if(!email || !pass) return showAlert("Fill all fields");
+            loader.style.display = 'flex';
+            try { await signInWithEmailAndPassword(auth, email, pass); }
+            catch(e) { showAlert(e.message); }
+            loader.style.display = 'none';
+        }
+
+        async function handleLogout() { await signOut(auth); }
+
+        function setupEventListeners() {
+            document.getElementById('show-signup').onclick = (e) => { e.preventDefault(); document.getElementById('login-view').classList.add('hidden'); document.getElementById('signup-view').classList.remove('hidden'); };
+            document.getElementById('show-login').onclick = (e) => { e.preventDefault(); document.getElementById('signup-view').classList.add('hidden'); document.getElementById('login-view').classList.remove('hidden'); };
+            document.getElementById('signup-btn').onclick = handleSignup;
+            document.getElementById('login-btn').onclick = handleLogin;
+            document.getElementById('logout-btn').onclick = handleLogout;
+            document.getElementById('tap-area').addEventListener('mousedown', handleTap); 
+            document.getElementById('tap-area').addEventListener('touchstart', (e) => {
+                 e.preventDefault(); 
+                 handleTap(e.touches[0]); 
+            }, {passive: false});
+            
+            // FIXED: Added Event Listener for Referral Button
+            document.getElementById('apply-referral-btn').onclick = window.applyReferralCode;
+
+            document.querySelectorAll('.nav-link').forEach(l => l.onclick = (e) => { e.preventDefault(); navigateTo(l.dataset.page); });
+            
+            document.getElementById('withdraw-btn').onclick = async () => {
+                const amount = Number(document.getElementById('withdraw-amount').value);
+                const method = document.getElementById('selected-method-input').value;
+                const details = document.getElementById('payment-detail-input').value;
+                
+                if(!method) return showAlert("Select a payment method");
+                if(amount < 50000) return showAlert("Min withdraw 50,000 coins");
+                if(amount > userData.balance) return showAlert("Insufficient balance");
+                if(!details) return showAlert("Enter wallet number");
+                
+                loader.style.display = 'flex';
+                try {
+                    await updateBalance(-amount);
+                    await addDoc(collection(db, "withdrawals"), {
+                        userId: currentUser.uid, amount, method, details, status: 'pending', at: serverTimestamp()
+                    });
+                    showAlert("Withdrawal Request Sent!");
+                    loadHistory();
+                } catch(e) { console.error(e); await updateBalance(amount); }
+                loader.style.display = 'none';
+            };
+        }
+
+        window.showAlert = function(msg) {
+            document.getElementById('alert-message').innerText = msg;
+            document.getElementById('custom-alert').classList.remove('hidden');
+            document.getElementById('alert-ok-btn').onclick = () => document.getElementById('custom-alert').classList.add('hidden');
+        }
+        
+        window.copyReferralCode = () => navigator.clipboard.writeText(userData.referralCode).then(() => showAlert("Code Copied!"));
+        window.shareReferralCode = () => {
+            if(navigator.share) navigator.share({ title: 'Join Hamster Pro', text: `Use my code: ${userData.referralCode}`, url: window.location.href });
+            else copyReferralCode();
+        }
+    </script>
+</body>
+</html>
